@@ -5,108 +5,291 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Перегляд документа — ДокументСховище</title>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    /* ── TOP BAR ── */
+    .view-topbar {
+      background: var(--blue-dark);
+      color: var(--white);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 56px;
+      flex-shrink: 0;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .view-topbar .back-btn {
+      color: rgba(255,255,255,0.75);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      white-space: nowrap;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .view-topbar .back-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    .topbar-icon { font-size: 20px; flex-shrink: 0; }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-meta {
+      font-size: 12px;
+      opacity: 0.65;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .action-btn.gold {
+      background: var(--gold);
+      color: var(--blue-dark);
+    }
+    .action-btn.gold:hover { background: var(--gold-dark); }
+
+    .action-btn.ghost {
+      background: rgba(255,255,255,0.12);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .action-btn.ghost:hover { background: rgba(255,255,255,0.22); }
+
+    .action-btn.danger {
+      background: rgba(197,48,48,0.3);
+      color: #fca5a5;
+      border: 1px solid rgba(197,48,48,0.4);
+    }
+    .action-btn.danger:hover { background: rgba(197,48,48,0.5); }
+
+    /* ── INFO STRIP (collapsed by default) ── */
+    .info-strip {
+      background: #f0f4ff;
+      border-bottom: 1px solid var(--gray-border);
+      padding: 0 20px;
+      display: none;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    .info-strip.open { display: flex; }
+
+    .strip-item {
+      padding: 10px 24px 10px 0;
+      border-right: 1px solid var(--gray-border);
+      margin-right: 24px;
+    }
+    .strip-item:last-child { border: none; }
+    .strip-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+    .strip-value { font-size: 13px; color: var(--text-main); margin-top: 2px; }
+
+    /* ── VIEWER ── */
+    .viewer-wrap {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #525659;
+    }
+
+    #mainViewer {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* image viewer */
+    .img-viewer {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      background: #525659;
+    }
+    .img-viewer img {
+      max-width: 100%;
+      border-radius: 4px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* text viewer */
+    .txt-viewer {
+      flex: 1;
+      overflow: auto;
+      background: #1e1e1e;
+      padding: 28px 36px;
+    }
+    .txt-viewer pre {
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #d4d4d4;
+      margin: 0;
+    }
+
+    /* no-preview */
+    .no-preview-full {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--gray-bg);
+      gap: 12px;
+      text-align: center;
+      padding: 40px;
+    }
+    .np-big-icon { font-size: 80px; }
+    .no-preview-full h2 { font-size: 22px; color: var(--text-main); }
+    .no-preview-full p { color: var(--text-muted); font-size: 15px; max-width: 400px; }
+    .btn-dl-big {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 14px 36px;
+      background: var(--blue-mid);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .btn-dl-big:hover { background: var(--blue-dark); }
+
+    @media (max-width: 600px) {
+      .topbar-meta, .action-btn span { display: none; }
+      .topbar-title { font-size: 13px; }
+      .action-btn { padding: 7px 10px; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header class="header">
-  <div class="header-top">
-    <a href="/" class="logo">
-      <div class="logo-emblem">🗂️</div>
-      <div class="logo-text">
-        <h1>ДокументСховище</h1>
-        <p>Система зберігання документів</p>
-      </div>
+<!-- TOP BAR -->
+<div class="view-topbar">
+  <a href="/" class="action-btn ghost back-btn">← Назад</a>
+  <span class="topbar-icon" id="topbarIcon">📄</span>
+  <span class="topbar-title" id="topbarTitle">Завантаження...</span>
+  <span class="topbar-meta" id="topbarMeta"></span>
+  <div class="topbar-actions">
+    <button class="action-btn ghost" onclick="toggleInfo()" title="Інформація">
+      ℹ️ <span>Деталі</span>
+    </button>
+    <button class="action-btn ghost" onclick="openFullscreen()" title="Повний екран" id="btnFullscreen">
+      ⛶ <span>Повний екран</span>
+    </button>
+    <a class="action-btn gold" id="btnDownload" href="#" download>
+      ⬇ <span>Завантажити</span>
     </a>
-    <nav class="header-nav">
-      <a href="/" class="nav-btn">← Назад до документів</a>
-    </nav>
+    <button class="action-btn danger" onclick="deleteDocument()">
+      🗑 <span>Видалити</span>
+    </button>
   </div>
-</header>
-
-<div class="view-layout">
-
-  <!-- PREVIEW -->
-  <div class="doc-preview-wrap">
-    <div class="doc-preview-header">
-      <span id="previewIcon" style="font-size:22px">📄</span>
-      <h3 id="previewTitle">Завантаження...</h3>
-    </div>
-    <div id="previewArea"></div>
-  </div>
-
-  <!-- INFO -->
-  <aside>
-    <div class="doc-info-card">
-      <div class="doc-info-header">Інформація про документ</div>
-      <div class="doc-info-body">
-        <div class="info-row">
-          <span class="info-label">Категорія</span>
-          <span class="info-value" id="infoCategory">—</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Тип файлу</span>
-          <span class="info-value" id="infoType">—</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Оригінальна назва</span>
-          <span class="info-value" id="infoOrigName" style="word-break:break-all;font-size:13px">—</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Розмір</span>
-          <span class="info-value" id="infoSize">—</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Дата завантаження</span>
-          <span class="info-value" id="infoDate">—</span>
-        </div>
-        <div class="info-row" id="infoDescRow">
-          <span class="info-label">Опис</span>
-          <span class="info-value" id="infoDesc" style="font-size:13px;line-height:1.5">—</span>
-        </div>
-      </div>
-      <a id="downloadBtn" href="#" class="btn-download">⬇ Завантажити файл</a>
-      <div style="padding: 0 12px 12px">
-        <button class="btn-delete-doc" onclick="deleteDocument()">🗑 Видалити документ</button>
-      </div>
-    </div>
-  </aside>
-
 </div>
 
-<footer class="footer">
-  <strong>ДокументСховище</strong> — система зберігання та управління документами
-</footer>
+<!-- INFO STRIP (toggle) -->
+<div class="info-strip" id="infoStrip">
+  <div class="strip-item">
+    <div class="strip-label">Категорія</div>
+    <div class="strip-value" id="infoCategory">—</div>
+  </div>
+  <div class="strip-item">
+    <div class="strip-label">Тип файлу</div>
+    <div class="strip-value" id="infoType">—</div>
+  </div>
+  <div class="strip-item">
+    <div class="strip-label">Розмір</div>
+    <div class="strip-value" id="infoSize">—</div>
+  </div>
+  <div class="strip-item">
+    <div class="strip-label">Дата завантаження</div>
+    <div class="strip-value" id="infoDate">—</div>
+  </div>
+  <div class="strip-item" id="infoDescItem" style="display:none">
+    <div class="strip-label">Опис</div>
+    <div class="strip-value" id="infoDesc">—</div>
+  </div>
+  <div class="strip-item">
+    <div class="strip-label">Оригінальна назва</div>
+    <div class="strip-value" id="infoOrigName" style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+  </div>
+</div>
+
+<!-- VIEWER -->
+<div class="viewer-wrap" id="viewerWrap"></div>
 
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
 const docId = location.pathname.split('/').pop();
 let currentDoc = null;
+let infoOpen = false;
 
-const ICONS = {
-  pdf: '📕', word: '📘', excel: '📗', ppt: '📙', txt: '📃', img: '🖼️', file: '📄'
-};
+const ICONS = { pdf: '📕', word: '📘', excel: '📗', ppt: '📙', txt: '📃', img: '🖼️', file: '📄' };
 
-function formatSize(bytes) {
-  if (bytes < 1024) return bytes + ' Б';
-  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' КБ';
-  return (bytes / 1048576).toFixed(1) + ' МБ';
+function formatSize(b) {
+  if (b < 1024) return b + ' Б';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' КБ';
+  return (b/1048576).toFixed(1) + ' МБ';
 }
 
 function formatDate(iso) {
   return new Date(iso).toLocaleString('uk-UA', {
-    day: '2-digit', month: 'long', year: 'numeric',
-    hour: '2-digit', minute: '2-digit'
+    day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'
   });
 }
 
-function showToast(msg, type = 'info') {
+function showToast(msg, type='info') {
   const t = document.createElement('div');
   t.className = `toast ${type}`;
   t.textContent = msg;
   document.getElementById('toastContainer').appendChild(t);
   setTimeout(() => t.remove(), 3500);
+}
+
+function toggleInfo() {
+  infoOpen = !infoOpen;
+  document.getElementById('infoStrip').classList.toggle('open', infoOpen);
+}
+
+function openFullscreen() {
+  if (!currentDoc) return;
+  window.open(`/files/${currentDoc.filename}`, '_blank');
 }
 
 async function loadDocument() {
@@ -116,69 +299,70 @@ async function loadDocument() {
     currentDoc = await res.json();
     renderDoc(currentDoc);
   } catch {
-    document.getElementById('previewArea').innerHTML =
-      '<div class="no-preview"><div class="np-icon">⚠️</div><p>Документ не знайдено</p></div>';
+    document.getElementById('viewerWrap').innerHTML =
+      '<div class="no-preview-full"><div class="np-big-icon">⚠️</div><h2>Документ не знайдено</h2></div>';
   }
 }
 
 function renderDoc(doc) {
   document.title = doc.title + ' — ДокументСховище';
-
   const icon = ICONS[doc.icon] || '📄';
-  document.getElementById('previewIcon').textContent = icon;
-  document.getElementById('previewTitle').textContent = doc.title;
+  const fileUrl = `/files/${doc.filename}`;
+
+  document.getElementById('topbarIcon').textContent = icon;
+  document.getElementById('topbarTitle').textContent = doc.title;
+  document.getElementById('topbarMeta').textContent = doc.fileLabel + ' · ' + formatSize(doc.size);
 
   document.getElementById('infoCategory').textContent = doc.category;
-  document.getElementById('infoType').textContent = doc.fileLabel + ' — ' + doc.mimetype;
-  document.getElementById('infoOrigName').textContent = doc.originalName;
+  document.getElementById('infoType').textContent = doc.fileLabel;
   document.getElementById('infoSize').textContent = formatSize(doc.size);
   document.getElementById('infoDate').textContent = formatDate(doc.uploadedAt);
-
-  const descEl = document.getElementById('infoDesc');
+  document.getElementById('infoOrigName').textContent = doc.originalName;
+  document.getElementById('infoOrigName').title = doc.originalName;
   if (doc.description) {
-    descEl.textContent = doc.description;
-  } else {
-    document.getElementById('infoDescRow').style.display = 'none';
+    document.getElementById('infoDesc').textContent = doc.description;
+    document.getElementById('infoDescItem').style.display = '';
   }
 
-  const fileUrl = `/files/${doc.filename}`;
-  document.getElementById('downloadBtn').href = fileUrl;
-  document.getElementById('downloadBtn').download = doc.originalName;
+  const dl = document.getElementById('btnDownload');
+  dl.href = fileUrl;
+  dl.download = doc.originalName;
 
-  const previewArea = document.getElementById('previewArea');
+  const wrap = document.getElementById('viewerWrap');
 
   if (doc.mimetype === 'application/pdf') {
-    previewArea.innerHTML = `<iframe class="preview-frame" src="${fileUrl}#toolbar=1&navpanes=1"></iframe>`;
+    document.getElementById('btnFullscreen').style.display = '';
+    // Повний перегляд PDF з інструментами браузера
+    wrap.innerHTML = `<iframe id="mainViewer" src="${fileUrl}"></iframe>`;
   } else if (doc.mimetype.startsWith('image/')) {
-    previewArea.innerHTML = `
-      <div style="padding:20px;text-align:center;background:#f4f6f9;min-height:400px;display:flex;align-items:center;justify-content:center">
-        <img src="${fileUrl}" style="max-width:100%;max-height:650px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.15)">
+    document.getElementById('btnFullscreen').style.display = 'none';
+    wrap.innerHTML = `
+      <div class="img-viewer">
+        <img src="${fileUrl}" alt="${escHtml(doc.title)}">
       </div>`;
   } else if (doc.mimetype === 'text/plain') {
+    document.getElementById('btnFullscreen').style.display = 'none';
     fetch(fileUrl)
       .then(r => r.text())
       .then(text => {
-        previewArea.innerHTML = `
-          <div style="padding:24px;background:#fafafa;min-height:400px">
-            <pre style="white-space:pre-wrap;font-family:'Courier New',monospace;font-size:14px;line-height:1.6;color:#1a1f2e">${escapeHtml(text)}</pre>
-          </div>`;
+        wrap.innerHTML = `<div class="txt-viewer"><pre>${escHtml(text)}</pre></div>`;
       });
   } else {
-    previewArea.innerHTML = `
-      <div class="no-preview">
-        <div class="np-icon">${icon}</div>
-        <h3>Попередній перегляд недоступний</h3>
-        <p style="margin:8px 0 20px">Завантажте файл, щоб відкрити його у відповідній програмі</p>
-        <a href="${fileUrl}" download="${doc.originalName}"
-           style="display:inline-block;padding:12px 28px;background:#1e4fa0;color:#fff;border-radius:8px;font-weight:700;font-size:15px">
-          ⬇ Завантажити ${doc.fileLabel}
+    document.getElementById('btnFullscreen').style.display = 'none';
+    wrap.innerHTML = `
+      <div class="no-preview-full">
+        <div class="np-big-icon">${icon}</div>
+        <h2>${escHtml(doc.fileLabel)} — перегляд недоступний</h2>
+        <p>Браузер не може відобразити цей формат. Завантажте файл і відкрийте у відповідній програмі.</p>
+        <a href="${fileUrl}" download="${escHtml(doc.originalName)}" class="btn-dl-big">
+          ⬇ Завантажити ${escHtml(doc.fileLabel)}
         </a>
       </div>`;
   }
 }
 
-function escapeHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 async function deleteDocument() {
