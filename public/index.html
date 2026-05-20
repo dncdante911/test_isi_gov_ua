@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Документи — ДокументСховище</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <a href="/" class="logo">
+      <div class="logo-emblem">🗂️</div>
+      <div class="logo-text">
+        <h1>ДокументСховище</h1>
+        <p>Система зберігання документів</p>
+      </div>
+    </a>
+    <nav class="header-nav">
+      <a href="/" class="nav-btn active">Головна</a>
+      <button class="nav-btn btn-upload-nav" onclick="openUploadModal()">+ Додати документ</button>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>Сховище документів</h2>
+  <p>Зберігайте, переглядайте та завантажуйте документи у зручному форматі</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Пошук документів..." autocomplete="off">
+    <button onclick="doSearch()">🔍 Пошук</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><strong id="totalDocs">—</strong>&nbsp;документів</div>
+    <div class="stat-item">·</div>
+    <div class="stat-item"><strong id="totalCats">—</strong>&nbsp;категорій</div>
+    <div class="stat-item">·</div>
+    <div class="stat-item">PDF, DOCX, XLSX, PPT та інші формати</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">Категорії</div>
+      <ul class="category-list" id="categoryList">
+        <li class="category-item">
+          <button class="category-btn active" data-category="all" onclick="filterByCategory('all', this)">
+            Всі документи <span class="cat-count" id="countAll">0</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content-area">
+    <div class="toolbar">
+      <div class="results-label" id="resultsLabel">Завантаження...</div>
+      <div class="view-toggle">
+        <button class="view-btn active" onclick="setView('grid', this)" title="Сітка">⊞</button>
+        <button class="view-btn" onclick="setView('list', this)" title="Список">☰</button>
+      </div>
+    </div>
+    <div class="docs-grid" id="docsGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <strong>ДокументСховище</strong> — система зберігання та управління документами
+</footer>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📄 Завантажити документ</h3>
+      <button class="modal-close" onclick="closeUploadModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="drop-icon">📁</div>
+        <p>Перетягніть файл сюди або <strong>натисніть для вибору</strong></p>
+        <p style="font-size:12px;margin-top:6px;">PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, PNG (до 50 МБ)</p>
+      </div>
+      <input type="file" id="fileInput" style="display:none"
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
+
+      <div class="selected-file-info" id="selectedFileInfo">
+        <span id="selectedFileIcon">📄</span>
+        <div>
+          <div id="selectedFileName" style="font-weight:600"></div>
+          <div id="selectedFileSize" style="font-size:11px;opacity:0.7"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Назва документа <span class="req">*</span></label>
+        <input type="text" class="form-input" id="docTitle" placeholder="Введіть назву документа">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Категорія <span class="req">*</span></label>
+        <select class="form-select" id="docCategory">
+          <option value="">— Оберіть категорію —</option>
+          <option value="Накази">Накази</option>
+          <option value="Розпорядження">Розпорядження</option>
+          <option value="Протоколи">Протоколи</option>
+          <option value="Звіти">Звіти</option>
+          <option value="Договори">Договори</option>
+          <option value="Листи">Листи</option>
+          <option value="Інструкції">Інструкції</option>
+          <option value="Плани">Плани</option>
+          <option value="Фінансові документи">Фінансові документи</option>
+          <option value="Інше">Інше</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Опис</label>
+        <textarea class="form-textarea" id="docDesc" placeholder="Короткий опис документа (необовʼязково)"></textarea>
+      </div>
+
+      <div class="upload-progress" id="uploadProgress">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">Завантаження...</div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeUploadModal()">Скасувати</button>
+      <button class="btn btn-primary" id="uploadBtn" onclick="uploadDocument()">Завантажити</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
